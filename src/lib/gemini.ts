@@ -4,7 +4,7 @@ import { Document } from "@langchain/core/documents";
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
 const model = genAI.getGenerativeModel({
-  model: "gemini-2.5-flash-lite",
+  model: "gemini-2.0-flash",
 });
 
 export const aiSummariseCommit = async (diff: string) => {
@@ -82,9 +82,9 @@ export async function batchSummariseCode(
   files: Array<{ fileName: string; code: string }>
 ): Promise<string[]> {
   if (files.length === 0) return [];
-  
+
   console.log(`📦 Batch summarizing ${files.length} files in one API call`);
-  
+
   try {
     // Build the prompt with all files
     const filePrompts = files.map((f, i) => {
@@ -114,21 +114,21 @@ ${filePrompts}`,
     ]);
 
     const responseText = response.response.text();
-    
+
     // Parse the response to extract individual summaries
     const summaries: string[] = [];
-    
+
     for (let i = 1; i <= files.length; i++) {
       const startMarker = `[FILE ${i}]`;
       const endMarker = i < files.length ? `[FILE ${i + 1}]` : null;
-      
+
       const startIdx = responseText.indexOf(startMarker);
       if (startIdx === -1) {
         console.warn(`⚠️  Could not find marker ${startMarker}, using fallback`);
         summaries.push(`Summary for ${files[i - 1]?.fileName || 'unknown file'}`);
         continue;
       }
-      
+
       let endIdx: number;
       if (endMarker) {
         endIdx = responseText.indexOf(endMarker);
@@ -136,17 +136,17 @@ ${filePrompts}`,
       } else {
         endIdx = responseText.length;
       }
-      
+
       const summary = responseText
         .slice(startIdx + startMarker.length, endIdx)
         .trim();
-      
+
       summaries.push(summary || `Summary for ${files[i - 1]?.fileName || 'unknown file'}`);
     }
-    
+
     console.log(`✓ Extracted ${summaries.length} summaries from batch response`);
     return summaries;
-    
+
   } catch (error) {
     console.error("Batch summarization failed:", error);
     // Return empty summaries for all files

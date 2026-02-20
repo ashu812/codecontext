@@ -53,7 +53,7 @@ async function verifyGithubRepo(owner: string, repo: string, token?: string) {
       const errorData = await response.json().catch(() => ({}));
       throw new Error(
         `GitHub API error: ${response.status} ${response.statusText}. ` +
-          `Message: ${(errorData as any).message || "Unknown error"}`,
+        `Message: ${(errorData as any).message || "Unknown error"}`,
       );
     }
 
@@ -92,7 +92,7 @@ export const loadGithubRepo = async (
   if (repoInfo.isPrivate && !token) {
     throw new Error(
       "This is a private repository but no GitHub token was provided. " +
-        "Please provide a valid GitHub token with repo access.",
+      "Please provide a valid GitHub token with repo access.",
     );
   }
 
@@ -185,7 +185,7 @@ export const loadGithubRepo = async (
       if (error.message.includes("404")) {
         throw new Error(
           `Repository not found or branch "${branch}" doesn't exist. ` +
-            `Please check the URL and ensure the repository is accessible.`,
+          `Please check the URL and ensure the repository is accessible.`,
         );
       } else if (error.message.includes("401")) {
         throw new Error(
@@ -194,7 +194,7 @@ export const loadGithubRepo = async (
       } else if (error.message.includes("403")) {
         throw new Error(
           "Access forbidden. This could be due to rate limiting or insufficient permissions. " +
-            "Ensure your GitHub token has the necessary scopes (repo for private repos).",
+          "Ensure your GitHub token has the necessary scopes (repo for private repos).",
         );
       }
     }
@@ -242,8 +242,8 @@ const withRetry = async <T>(
   return null;
 };
 
-// Maximum files to process (to stay within API daily limits)
-const MAX_FILES_TO_PROCESS = 50;
+// Maximum files to process (increased for larger repos)
+const MAX_FILES_TO_PROCESS = 200;
 
 const shouldProcessFile = (doc: Document): boolean => {
   const source = doc.metadata.source?.toLowerCase() || "";
@@ -490,14 +490,14 @@ const generateEmbeddings = async (docs: Document[]) => {
   // ============================================
   const SUMMARY_BATCH_SIZE = 10; // 10 files per API call = 10x reduction in calls
   const GENERATION_DELAY = 4100; // 4.1s between batches to stay under 15 RPM
-  
+
   const totalBatches = Math.ceil(filteredDocs.length / SUMMARY_BATCH_SIZE);
   const apiCalls = totalBatches;
-  
+
   console.log(`\n📝 PHASE 1: Generating summaries for ${filteredDocs.length} files...`);
   console.log(`⚡ BATCHED: ${SUMMARY_BATCH_SIZE} files per API call = ${apiCalls} total API calls`);
   console.log(`⚠️  Rate limit: 15 RPM (one batch every 4 seconds)`);
-  
+
   const estimatedSummaryTimeMin = Math.ceil((totalBatches * GENERATION_DELAY) / 60000);
   console.log(`⏱️  Estimated time for summaries: ~${estimatedSummaryTimeMin} minutes (${Math.round(filteredDocs.length / totalBatches)}x faster than sequential!)`);
 
@@ -506,32 +506,32 @@ const generateEmbeddings = async (docs: Document[]) => {
   for (let batchIdx = 0; batchIdx < filteredDocs.length; batchIdx += SUMMARY_BATCH_SIZE) {
     const batch = filteredDocs.slice(batchIdx, batchIdx + SUMMARY_BATCH_SIZE);
     const batchNum = Math.floor(batchIdx / SUMMARY_BATCH_SIZE) + 1;
-    
+
     console.log(`\n  📦 Batch ${batchNum}/${totalBatches}: Processing ${batch.length} files`);
     batch.forEach((doc, i) => {
       console.log(`    ${i + 1}. ${doc.metadata.source || 'unknown'}`);
     });
-    
+
     // Prepare files for batch call
     const filesToSummarize = batch.map(doc => ({
       fileName: doc.metadata.source || 'unknown',
       code: doc.pageContent,
     }));
-    
+
     // Make single API call for entire batch
     const batchSummaries = await withRetry(
       () => batchSummariseCode(filesToSummarize),
       3,
       `Batch ${batchNum} (${batch.length} files)`,
     );
-    
+
     if (batchSummaries && batchSummaries.length === batch.length) {
       // Match summaries back to documents
       for (let i = 0; i < batch.length; i++) {
         const doc = batch[i]!;
         const summary = batchSummaries[i];
         const fileName = doc.metadata.source || 'unknown';
-        
+
         if (summary && summary.trim().length > 0) {
           summaries.push({ doc, summary, fileName });
         } else {
@@ -542,7 +542,7 @@ const generateEmbeddings = async (docs: Document[]) => {
     } else {
       console.warn(`  ⚠️  Batch ${batchNum} failed, skipping ${batch.length} files`);
     }
-    
+
     // Delay before next batch (except for last one)
     if (batchIdx + SUMMARY_BATCH_SIZE < filteredDocs.length) {
       const remainingBatches = totalBatches - batchNum;
@@ -564,7 +564,7 @@ const generateEmbeddings = async (docs: Document[]) => {
   // ============================================
   console.log(`\n🔢 PHASE 2: Generating embeddings for ${summaries.length} files...`);
   console.log(`⚡ Rate limit: 1500 RPM (batches of 25 per second)`);
-  
+
   const EMBEDDING_BATCH_SIZE = 25;
   const EMBEDDING_BATCH_DELAY = 1100; // 1.1s between batches of 25 = ~1360 RPM (under 1500)
   const embeddings: Array<{
@@ -578,7 +578,7 @@ const generateEmbeddings = async (docs: Document[]) => {
     const batch = summaries.slice(i, i + EMBEDDING_BATCH_SIZE);
     const batchNum = Math.floor(i / EMBEDDING_BATCH_SIZE) + 1;
     const totalBatches = Math.ceil(summaries.length / EMBEDDING_BATCH_SIZE);
-    
+
     console.log(`  📦 Embedding batch ${batchNum}/${totalBatches} (${batch.length} files)`);
 
     // Process batch in parallel
@@ -615,7 +615,7 @@ const generateEmbeddings = async (docs: Document[]) => {
   }
 
   console.log(`\n✅ PHASE 2 complete: ${embeddings.length}/${summaries.length} embeddings generated`);
-  
+
   return embeddings;
 };
 
