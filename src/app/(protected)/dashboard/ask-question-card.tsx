@@ -65,7 +65,7 @@ const AskQuestionCard = () => {
               <DialogTitle>
                 <Image
                   src="/logo.png"
-                  alt="codeContext"
+                  alt="Repo Mind"
                   width={60}
                   height={60}
                 />
@@ -149,7 +149,7 @@ const AskQuestionCard = () => {
             />
             <div className="h-4"></div>
             <Button type="submit" disabled={loading}>
-              Ask CodeContext!
+              Ask Repo Mind!
             </Button>
           </form>
         </CardContent>

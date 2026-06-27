@@ -75,7 +75,7 @@ const CreatePage = () => {
               Link your Github Repository
             </h1>
             <p className="text-muted-foreground text-sm">
-              Enter the URL of your repository to link it to CodeContext
+              Enter the URL of your repository to link it to Repo Mind
             </p>
           </div>
           

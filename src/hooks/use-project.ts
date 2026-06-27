@@ -3,7 +3,7 @@ import { api } from "@/trpc/react";
 
 const useProject = () => {
   const { data: projects } = api.project.getProjects.useQuery();
-  const [projectId, setProjectId] = useLocalStorage("codecontext", "");
+  const [projectId, setProjectId] = useLocalStorage("repomind", "");
   const project = projects?.find((project) => project.id === projectId);
   return {
     projects,

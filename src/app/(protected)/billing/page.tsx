@@ -65,7 +65,7 @@ export default function BillingPage() {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         amount: orderAmount,
         currency: currency,
-        name: "CodeContext",
+        name: "Repo Mind",
         description: `Purchase ${selectedPkg.credits} Credits`,
         order_id: orderId,
         handler: async function (response: {
