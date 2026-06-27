@@ -1,6 +1,6 @@
-# CodeContext
+# Repo Mind
 
-CodeContext is a developer-focused web application that makes code review clearer, collaborative, and context-rich. It combines a modern Next.js interface, real-time collaboration features, and meeting/transcription capabilities to streamline how teams understand and discuss code.
+Repo Mind is a developer-focused web application that makes code review clearer, collaborative, and context-rich. It combines a modern Next.js interface, real-time collaboration features, and meeting/transcription capabilities to streamline how teams understand and discuss code.
 
 ## 🚀 Overview
 
